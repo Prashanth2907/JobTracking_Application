@@ -33,6 +33,8 @@ backend/data/
 backend/uploads/
 uploads/
 .env
+*.env
+!.env.example
 
 # Antigravity / Agent
 .agent/
