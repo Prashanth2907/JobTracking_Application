@@ -1,0 +1,39 @@
+package com.jobtrack.dto;
+
+import com.jobtrack.enums.EmploymentType;
+import com.jobtrack.enums.ExperienceLevel;
+import com.jobtrack.enums.WorkMode;
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.List;
+
+public record JobResponse(
+    Long id,
+    Long recruiterId,
+    String recruiterName,
+    String title,
+    String companyName,
+    String companyLogoUrl,
+    String companyIndustry,
+    String companyWebsite,
+    String location,
+    WorkMode workMode,
+    EmploymentType employmentType,
+    ExperienceLevel experienceLevel,
+    String category,
+    BigDecimal salaryMin,
+    BigDecimal salaryMax,
+    String salaryCurrency,
+    List<String> requiredSkills,
+    String description,
+    String responsibilities,
+    String requirements,
+    LocalDate applicationDeadline,
+    boolean active,
+    long applicantsCount,
+    boolean savedByCurrentUser,
+    boolean appliedByCurrentUser,
+    LocalDateTime createdAt,
+    LocalDateTime updatedAt
+) {}
