@@ -21,6 +21,7 @@ import {
 } from 'lucide-react';
 import { PublicLayout } from '../layouts/PublicLayout';
 import { JobCard } from '../components/JobCard';
+import { DemoRoleCards } from '../components/DemoRoleCards';
 import { JobCardSkeleton } from '../components/Skeletons';
 import { publicService, savedJobService } from '../services/jobTrackServices';
 import { useAuth } from '../context/AuthContext';
@@ -215,6 +216,15 @@ export function LandingPage() {
                   <CheckCircle2 className="h-4 w-4 text-emerald-500" /> Salary Transparency
                 </span>
               </div>
+
+              <div className="mt-7 flex flex-wrap items-center gap-3">
+                <a href="#explore-demo" className="btn-primary px-5 py-3">
+                  <Sparkles className="h-4 w-4" /> Explore Demo
+                </a>
+                <Link to="/register" className="btn-secondary px-5 py-3">
+                  Create Free Account <ArrowRight className="h-4 w-4" />
+                </Link>
+              </div>
             </div>
 
             {/* Hero Visual Showcase Card */}
@@ -294,6 +304,26 @@ export function LandingPage() {
               </div>
             );
           })}
+        </div>
+      </section>
+
+      {/* Explore Demo Section */}
+      <section id="explore-demo" className="border-b border-slate-200/80 bg-white py-16 dark:border-slate-800 dark:bg-slate-900">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="mx-auto max-w-2xl text-center">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-indigo-200 bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700 dark:border-indigo-800 dark:bg-indigo-950/60 dark:text-indigo-300">
+              <Sparkles className="h-3.5 w-3.5" /> Interactive Portfolio Demo
+            </span>
+            <h2 className="mt-3 font-display text-2xl font-extrabold text-slate-900 dark:text-white sm:text-3xl">
+              Explore JobTrack Without Creating an Account
+            </h2>
+            <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
+              Recruiters and reviewers can test every role instantaneously with isolated demo workspaces.
+            </p>
+          </div>
+          <div className="mt-10">
+            <DemoRoleCards />
+          </div>
         </div>
       </section>
 

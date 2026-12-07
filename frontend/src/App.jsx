@@ -24,6 +24,11 @@ import { RecruiterApplicantsPage } from './pages/recruiter/RecruiterApplicantsPa
 import { RecruiterInterviewsPage } from './pages/recruiter/RecruiterInterviewsPage';
 import { RecruiterProfilePage } from './pages/recruiter/RecruiterProfilePage';
 
+import { AdminDashboardPage } from './pages/admin/AdminDashboardPage';
+import { AdminUsersPage } from './pages/admin/AdminUsersPage';
+import { AdminJobsPage } from './pages/admin/AdminJobsPage';
+import { AdminApplicationsPage } from './pages/admin/AdminApplicationsPage';
+
 export default function App() {
   return (
     <ErrorBoundary>
@@ -143,6 +148,40 @@ export default function App() {
                   element={
                     <ProtectedRoute allowedRoles={['RECRUITER']}>
                       <RecruiterProfilePage />
+                    </ProtectedRoute>
+                  }
+                />
+
+                {/* Administrator Routes */}
+                <Route
+                  path="/admin/dashboard"
+                  element={
+                    <ProtectedRoute allowedRoles={['ADMIN']}>
+                      <AdminDashboardPage />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/admin/users"
+                  element={
+                    <ProtectedRoute allowedRoles={['ADMIN']}>
+                      <AdminUsersPage />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/admin/jobs"
+                  element={
+                    <ProtectedRoute allowedRoles={['ADMIN']}>
+                      <AdminJobsPage />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/admin/applications"
+                  element={
+                    <ProtectedRoute allowedRoles={['ADMIN']}>
+                      <AdminApplicationsPage />
                     </ProtectedRoute>
                   }
                 />

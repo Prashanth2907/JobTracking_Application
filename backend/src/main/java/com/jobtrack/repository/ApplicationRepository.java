@@ -12,6 +12,7 @@ public interface ApplicationRepository extends JpaRepository<Application, Long> 
     List<Application> findByCandidateIdOrderByCreatedAtDesc(Long candidateId);
     List<Application> findByJobIdOrderByCreatedAtDesc(Long jobId);
     List<Application> findByJobRecruiterIdOrderByCreatedAtDesc(Long recruiterId);
+    List<Application> findAllByOrderByCreatedAtDesc();
 
     boolean existsByJobIdAndCandidateId(Long jobId, Long candidateId);
     Optional<Application> findByJobIdAndCandidateId(Long jobId, Long candidateId);
@@ -27,4 +28,7 @@ public interface ApplicationRepository extends JpaRepository<Application, Long> 
 
     @Query("SELECT a.status, COUNT(a) FROM Application a WHERE a.candidate.id = :candidateId GROUP BY a.status")
     List<Object[]> countByStatusForCandidate(@Param("candidateId") Long candidateId);
+
+    @Query("SELECT a.status, COUNT(a) FROM Application a GROUP BY a.status")
+    List<Object[]> countAllByStatus();
 }

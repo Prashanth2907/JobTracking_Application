@@ -17,6 +17,8 @@ public class UserPrincipal implements UserDetails {
     private final String password;
     private final Role role;
     private final boolean enabled;
+    private final boolean blocked;
+    private final boolean demoAccount;
     private final Collection<? extends GrantedAuthority> authorities;
 
     public UserPrincipal(User user) {
@@ -26,6 +28,8 @@ public class UserPrincipal implements UserDetails {
         this.password = user.getPassword();
         this.role = user.getRole();
         this.enabled = user.isEnabled();
+        this.blocked = user.isBlocked();
+        this.demoAccount = user.isDemoAccount();
         this.authorities = List.of(new SimpleGrantedAuthority("ROLE_" + user.getRole().name()));
     }
 
@@ -33,6 +37,8 @@ public class UserPrincipal implements UserDetails {
     public String getFullName() { return fullName; }
     public String getEmail() { return email; }
     public Role getRole() { return role; }
+    public boolean isDemoAccount() { return demoAccount; }
+    public boolean isBlocked() { return blocked; }
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() { return authorities; }
@@ -47,7 +53,7 @@ public class UserPrincipal implements UserDetails {
     public boolean isAccountNonExpired() { return true; }
 
     @Override
-    public boolean isAccountNonLocked() { return true; }
+    public boolean isAccountNonLocked() { return !blocked; }
 
     @Override
     public boolean isCredentialsNonExpired() { return true; }

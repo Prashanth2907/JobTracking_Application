@@ -56,14 +56,14 @@ JobTrack/
 
 ## Database Schema (12 MySQL 8 Tables)
 
-1. `users` — accounts with unique email, BCrypt password hash, and `CANDIDATE` / `RECRUITER` role
+1. `users` — accounts with unique email, BCrypt password hash, `CANDIDATE` / `RECRUITER` / `ADMIN` role, `enabled`, `is_blocked`, and `is_demo` flags
 2. `candidate_profiles` — headline, summary, links, profile photo, resume metadata
 3. `recruiter_profiles` — company details, industry, website, logo, location
 4. `skills` — normalized skill catalog (`name` unique)
 5. `candidate_skills` — candidate-to-skill mapping with proficiency & unique constraint
 6. `education` — candidate academic history
 7. `experience` — candidate work history
-8. `jobs` — indexed job listings with salary range, work mode, employment type, experience level, deadline
+8. `jobs` — indexed job listings with salary range, work mode, employment type, experience level, deadline, `is_active`, `approval_status` (`PENDING`, `APPROVED`, `REJECTED`), and `moderation_notes`
 9. `applications` — job applications with unique `(job_id, candidate_id)` constraint, status enum, cover letter, resume snapshot, internal notes
 10. `saved_jobs` — bookmarked jobs with unique `(candidate_id, job_id)` constraint
 11. `interviews` — scheduled interviews linked to applications
@@ -87,8 +87,9 @@ FLUSH PRIVILEGES;
 Copy `backend/.env.example` to `backend/.env` (or export environment variables):
 - `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`
 - `JWT_SECRET` (random 32+ char string)
-- `APP_SEED_ENABLED=true` (development only — disabled automatically in `prod` profile)
-- `APP_DEMO_CANDIDATE_PASSWORD`, `APP_DEMO_RECRUITER_PASSWORD`
+- **Admin Initialization (optional, safe if omitted):** `ADMIN_EMAIL`, `ADMIN_PASSWORD`
+- **Demo Accounts (optional, isolated with `is_demo=true`):** `DEMO_ENABLED=true`, `DEMO_CANDIDATE_EMAIL`, `DEMO_CANDIDATE_PASSWORD`, `DEMO_RECRUITER_EMAIL`, `DEMO_RECRUITER_PASSWORD`, `DEMO_ADMIN_EMAIL`, `DEMO_ADMIN_PASSWORD`
+- **Dev Bulk Seeder (non-prod only):** `APP_SEED_ENABLED=true`, `APP_DEMO_CANDIDATE_PASSWORD`, `APP_DEMO_RECRUITER_PASSWORD`
 
 Run the backend:
 ```powershell
@@ -115,7 +116,8 @@ Frontend runs on `http://localhost:5173`.
 
 ## Key REST API Endpoints
 
-- **Auth:** `POST /api/auth/register`, `POST /api/auth/login`, `GET /api/auth/me`, `POST /api/auth/logout`
+- **Auth:** `POST /api/auth/register` (Candidate/Recruiter only), `POST /api/auth/login`, `POST /api/auth/demo-login`, `GET /api/auth/demo-status`, `GET /api/auth/me`, `POST /api/auth/logout`
+- **Admin (`ROLE_ADMIN` only):** `GET /api/admin/dashboard`, `GET /api/admin/users`, `GET /api/admin/users/{id}`, `PATCH /api/admin/users/{id}/status`, `GET /api/admin/jobs`, `PATCH /api/admin/jobs/{id}/moderation`, `PATCH /api/admin/jobs/{id}/status`, `DELETE /api/admin/jobs/{id}`, `GET /api/admin/applications`
 - **Public:** `GET /api/public/landing`, `GET /api/health`
 - **Jobs:** `GET /api/jobs` (search, filter, sort, paginate), `GET /api/jobs/{id}`, `GET /api/jobs/my`, `POST /api/jobs`, `PUT /api/jobs/{id}`, `PATCH /api/jobs/{id}/status`, `DELETE /api/jobs/{id}`
 - **Applications & Interviews:** `POST /api/applications` (multipart PDF), `GET /api/applications/my`, `GET /api/jobs/{jobId}/applications`, `GET /api/applications/recruiter`, `PATCH /api/applications/{id}/status`, `PATCH /api/applications/{id}/notes`, `GET /api/applications/{id}/resume`, `POST /api/applications/{applicationId}/interviews`, `GET /api/interviews/my`, `PATCH /api/interviews/{interviewId}/status`
@@ -147,7 +149,8 @@ npm run build
 3. Set `VITE_API_BASE_URL` to your deployed backend URL (e.g., `https://jobtrack-api.onrender.com/api`).
 4. [frontend/vercel.json](./frontend/vercel.json) provides SPA fallback routing for React Router.
 
-### Backend (Render)
+### Backend (Render + TiDB Cloud Starter)
 1. Use the included [render.yaml](./render.yaml) and [backend/Dockerfile](./backend/Dockerfile) with `SPRING_PROFILES_ACTIVE=prod`.
-2. Configure `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `JWT_SECRET`, and `CORS_ALLOWED_ORIGINS` (your Vercel URL) in Render environment variables.
-3. Demo data seeding (`app.seed.enabled`) is explicitly disabled in `application-prod.properties`.
+2. Configure `DB_URL` (TiDB Cloud Starter JDBC URL), `DB_USERNAME`, `DB_PASSWORD`, `JWT_SECRET`, and `CORS_ALLOWED_ORIGINS` (your Vercel URL) in Render environment variables.
+3. Add Administrator and Demo Account environment variables in Render (`ADMIN_EMAIL`, `ADMIN_PASSWORD`, `DEMO_ENABLED=true`, `DEMO_CANDIDATE_EMAIL`, `DEMO_CANDIDATE_PASSWORD`, `DEMO_RECRUITER_EMAIL`, `DEMO_RECRUITER_PASSWORD`, `DEMO_ADMIN_EMAIL`, `DEMO_ADMIN_PASSWORD`).
+4. Dev sample seeding (`app.seed.enabled`) stays disabled in `application-prod.properties`, while `AccountInitializer` safely creates the primary Admin and isolated Demo accounts if their env vars are configured and skips duplicates automatically.

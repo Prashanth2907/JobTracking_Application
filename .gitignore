@@ -29,3 +29,5 @@ Thumbs.db
 .settings/
 .classpath
 .project
+# TiDB Cloud CA certificate
+/isrgrootx1.pem

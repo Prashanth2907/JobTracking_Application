@@ -4,6 +4,12 @@ import { authService } from '../services/jobTrackServices';
 
 const AuthContext = createContext(null);
 
+export function getDashboardPathForRole(role) {
+  if (role === 'ADMIN') return '/admin/dashboard';
+  if (role === 'RECRUITER') return '/recruiter/dashboard';
+  return '/candidate/dashboard';
+}
+
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -40,6 +46,13 @@ export function AuthProvider({ children }) {
     return data.user;
   };
 
+  const demoLogin = async (role) => {
+    const data = await authService.demoLogin(role);
+    localStorage.setItem(TOKEN_KEY, data.accessToken);
+    setUser(data.user);
+    return data.user;
+  };
+
   const register = async (payload) => {
     const data = await authService.register(payload);
     localStorage.setItem(TOKEN_KEY, data.accessToken);
@@ -63,7 +76,10 @@ export function AuthProvider({ children }) {
     isAuthenticated: Boolean(user),
     isCandidate: user?.role === 'CANDIDATE',
     isRecruiter: user?.role === 'RECRUITER',
+    isAdmin: user?.role === 'ADMIN',
+    isDemo: Boolean(user?.demoAccount),
     login,
+    demoLogin,
     register,
     logout,
     refreshUser: loadUser,

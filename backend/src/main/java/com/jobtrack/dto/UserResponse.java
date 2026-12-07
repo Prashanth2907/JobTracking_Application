@@ -10,5 +10,8 @@ public record UserResponse(
     Role role,
     String avatarUrl,
     String companyName,
+    boolean demoAccount,
+    boolean enabled,
+    boolean blocked,
     LocalDateTime createdAt
 ) {}

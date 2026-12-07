@@ -9,6 +9,7 @@ import com.jobtrack.entity.RecruiterProfile;
 import com.jobtrack.entity.User;
 import com.jobtrack.enums.EmploymentType;
 import com.jobtrack.enums.ExperienceLevel;
+import com.jobtrack.enums.JobApprovalStatus;
 import com.jobtrack.enums.Role;
 import com.jobtrack.enums.WorkMode;
 import com.jobtrack.exception.BadRequestException;
@@ -77,6 +78,7 @@ public class JobService {
         Specification<Job> spec = (root, query, cb) -> {
             List<Predicate> predicates = new ArrayList<>();
             predicates.add(cb.isTrue(root.get("active")));
+            predicates.add(cb.equal(root.get("approvalStatus"), JobApprovalStatus.APPROVED));
 
             if (keyword != null && !keyword.isBlank()) {
                 String pattern = "%" + keyword.trim().toLowerCase() + "%";
@@ -134,6 +136,15 @@ public class JobService {
     public JobResponse getJobById(Long id, Long currentUserId) {
         Job job = jobRepository.findById(id)
             .orElseThrow(() -> new ResourceNotFoundException("Job listing not found"));
+        if (job.getApprovalStatus() != JobApprovalStatus.APPROVED || !job.isActive()) {
+            boolean isOwner = currentUserId != null && job.getRecruiter().getId().equals(currentUserId);
+            boolean isAdmin = currentUserId != null && userRepository.findById(currentUserId)
+                .map(u -> u.getRole() == Role.ADMIN)
+                .orElse(false);
+            if (!isOwner && !isAdmin) {
+                throw new ResourceNotFoundException("Job listing is not currently available");
+            }
+        }
         return toResponse(job, currentUserId);
     }
 
@@ -147,10 +158,10 @@ public class JobService {
 
     @Transactional
     public JobResponse createJob(JobRequest request, Long recruiterId) {
-        User recruiter = userRepository.findById(recruiterId)
+        User actor = userRepository.findById(recruiterId)
             .orElseThrow(() -> new ResourceNotFoundException("Recruiter not found"));
-        if (recruiter.getRole() != Role.RECRUITER) {
-            throw new ForbiddenException("Only recruiters can create job listings");
+        if (actor.getRole() != Role.RECRUITER && actor.getRole() != Role.ADMIN) {
+            throw new ForbiddenException("Only recruiters or administrators can create job listings");
         }
         validateSalaryRange(request.salaryMin(), request.salaryMax());
 
@@ -159,13 +170,14 @@ public class JobService {
             ? request.companyName().trim()
             : (profile != null && profile.getCompanyName() != null && !profile.getCompanyName().isBlank()
                 ? profile.getCompanyName()
-                : recruiter.getFullName() + " Inc.");
+                : actor.getFullName() + " Inc.");
 
         Job job = new Job();
-        job.setRecruiter(recruiter);
+        job.setRecruiter(actor);
         job.setCompanyLogoUrl(profile != null ? profile.getCompanyLogoUrl() : null);
         applyRequest(job, request, companyName);
         job.setActive(request.active() == null || request.active());
+        job.setApprovalStatus(JobApprovalStatus.APPROVED);
 
         return toResponse(jobRepository.save(job), recruiterId);
     }
@@ -199,12 +211,10 @@ public class JobService {
 
     @Transactional(readOnly = true)
     public PublicLandingResponse getPublicLandingData(Long currentUserId) {
-        long activeJobs = jobRepository.countByActiveTrue();
+        long activeJobs = jobRepository.countByActiveTrueAndApprovalStatus(JobApprovalStatus.APPROVED);
         long companies = jobRepository.countDistinctActiveCompanies();
         long applications = applicationRepository.count();
-        long candidates = userRepository.findAll().stream()
-            .filter(u -> u.getRole() == Role.CANDIDATE)
-            .count();
+        long candidates = userRepository.countByRole(Role.CANDIDATE);
 
         List<PublicLandingResponse.CategoryCount> categories = jobRepository.countActiveJobsByCategory()
             .stream()
@@ -213,7 +223,10 @@ public class JobService {
             .toList();
 
         List<Job> allActiveJobs = jobRepository.findAll(
-            (root, query, cb) -> cb.isTrue(root.get("active")),
+            (root, query, cb) -> cb.and(
+                cb.isTrue(root.get("active")),
+                cb.equal(root.get("approvalStatus"), JobApprovalStatus.APPROVED)
+            ),
             Sort.by(Sort.Direction.DESC, "createdAt")
         );
 
@@ -236,7 +249,7 @@ public class JobService {
             .limit(6)
             .toList();
 
-        List<JobResponse> latestJobs = jobRepository.findTop6ByActiveTrueOrderByCreatedAtDesc()
+        List<JobResponse> latestJobs = jobRepository.findTop6ByActiveTrueAndApprovalStatusOrderByCreatedAtDesc(JobApprovalStatus.APPROVED)
             .stream()
             .map(job -> toResponse(job, currentUserId))
             .toList();
@@ -252,11 +265,20 @@ public class JobService {
         );
     }
 
-    public Job findOwnedJob(Long jobId, Long recruiterId) {
+    public Job findOwnedJob(Long jobId, Long actorId) {
         Job job = jobRepository.findById(jobId)
             .orElseThrow(() -> new ResourceNotFoundException("Job listing not found"));
-        if (!job.getRecruiter().getId().equals(recruiterId)) {
+        User actor = userRepository.findById(actorId)
+            .orElseThrow(() -> new ResourceNotFoundException("User not found"));
+
+        boolean isOwner = job.getRecruiter().getId().equals(actorId);
+        boolean isAdmin = actor.getRole() == Role.ADMIN;
+
+        if (!isOwner && !isAdmin) {
             throw new ForbiddenException("You do not have permission to modify this job listing");
+        }
+        if (actor.isDemoAccount() && !job.getRecruiter().isDemoAccount()) {
+            throw new ForbiddenException("Demo accounts cannot modify or delete real users' job postings");
         }
         return job;
     }
@@ -291,6 +313,9 @@ public class JobService {
             job.getRequirements(),
             job.getApplicationDeadline(),
             job.isActive(),
+            job.getApprovalStatus(),
+            job.getModerationNotes(),
+            job.getRecruiter().isDemoAccount(),
             applicantsCount,
             saved,
             applied,

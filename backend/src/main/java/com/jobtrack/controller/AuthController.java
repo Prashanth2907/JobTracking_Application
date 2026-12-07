@@ -1,9 +1,6 @@
 package com.jobtrack.controller;
 
-import com.jobtrack.dto.AuthResponse;
-import com.jobtrack.dto.LoginRequest;
-import com.jobtrack.dto.RegisterRequest;
-import com.jobtrack.dto.UserResponse;
+import com.jobtrack.dto.*;
 import com.jobtrack.security.UserPrincipal;
 import com.jobtrack.service.AuthService;
 import jakarta.validation.Valid;
@@ -32,6 +29,16 @@ public class AuthController {
     @PostMapping("/login")
     public ResponseEntity<AuthResponse> login(@Valid @RequestBody LoginRequest request) {
         return ResponseEntity.ok(authService.login(request));
+    }
+
+    @PostMapping("/demo-login")
+    public ResponseEntity<AuthResponse> demoLogin(@Valid @RequestBody DemoLoginRequest request) {
+        return ResponseEntity.ok(authService.demoLogin(request.role()));
+    }
+
+    @GetMapping("/demo-status")
+    public ResponseEntity<Map<String, Object>> demoStatus() {
+        return ResponseEntity.ok(authService.getDemoStatus());
     }
 
     @GetMapping("/me")

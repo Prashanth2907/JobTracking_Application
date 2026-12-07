@@ -2,6 +2,7 @@ package com.jobtrack.entity;
 
 import com.jobtrack.enums.EmploymentType;
 import com.jobtrack.enums.ExperienceLevel;
+import com.jobtrack.enums.JobApprovalStatus;
 import com.jobtrack.enums.WorkMode;
 import jakarta.persistence.*;
 import java.math.BigDecimal;
@@ -86,6 +87,13 @@ public class Job extends BaseAuditEntity {
     @Column(name = "is_active", nullable = false)
     private boolean active = true;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "approval_status", nullable = false, length = 20, columnDefinition = "varchar(20) not null default 'APPROVED'")
+    private JobApprovalStatus approvalStatus = JobApprovalStatus.APPROVED;
+
+    @Column(name = "moderation_notes", length = 500)
+    private String moderationNotes;
+
     @OneToMany(mappedBy = "job", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Application> applications = new ArrayList<>();
 
@@ -150,6 +158,12 @@ public class Job extends BaseAuditEntity {
 
     public boolean isActive() { return active; }
     public void setActive(boolean active) { this.active = active; }
+
+    public JobApprovalStatus getApprovalStatus() { return approvalStatus; }
+    public void setApprovalStatus(JobApprovalStatus approvalStatus) { this.approvalStatus = approvalStatus; }
+
+    public String getModerationNotes() { return moderationNotes; }
+    public void setModerationNotes(String moderationNotes) { this.moderationNotes = moderationNotes; }
 
     public List<Application> getApplications() { return applications; }
     public void setApplications(List<Application> applications) { this.applications = applications; }

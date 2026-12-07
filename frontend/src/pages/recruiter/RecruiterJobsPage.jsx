@@ -12,7 +12,7 @@ import {
 import { DashboardLayout } from '../../layouts/DashboardLayout';
 import { EmptyState } from '../../components/EmptyState';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
-import { WorkModeBadge } from '../../components/StatusBadge';
+import { JobApprovalBadge, WorkModeBadge } from '../../components/StatusBadge';
 import { jobService } from '../../services/jobTrackServices';
 import { useToast } from '../../context/ToastContext';
 import { formatDate, formatEnumLabel, formatSalary, getErrorMessage } from '../../utils/formatters';
@@ -111,7 +111,13 @@ export function RecruiterJobsPage() {
                       {job.active ? 'Active' : 'Paused'}
                     </span>
                     <WorkModeBadge mode={job.workMode} />
+                    <JobApprovalBadge status={job.approvalStatus || 'APPROVED'} />
                   </div>
+                  {job.moderationNotes && (
+                    <p className="mt-1.5 text-xs text-amber-700 dark:text-amber-300">
+                      Admin Note: {job.moderationNotes}
+                    </p>
+                  )}
 
                   <div className="mt-2 flex flex-wrap items-center gap-3 text-xs text-slate-500 dark:text-slate-400">
                     <span className="inline-flex items-center gap-1">

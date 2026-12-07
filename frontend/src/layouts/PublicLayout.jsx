@@ -1,17 +1,17 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { LayoutDashboard, LogOut, Menu, X } from 'lucide-react';
+import { LayoutDashboard, LogOut, Menu, Sparkles, X } from 'lucide-react';
 import { BrandLogo } from '../components/BrandLogo';
 import { ThemeToggle } from '../components/ThemeToggle';
 import { NotificationBell } from '../components/NotificationBell';
-import { useAuth } from '../context/AuthContext';
+import { getDashboardPathForRole, useAuth } from '../context/AuthContext';
 
 export function PublicLayout({ children }) {
-  const { user, isAuthenticated, isRecruiter, logout } = useAuth();
+  const { user, isAuthenticated, isDemo, logout } = useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
   const navigate = useNavigate();
 
-  const dashboardPath = isRecruiter ? '/recruiter/dashboard' : '/candidate/dashboard';
+  const dashboardPath = getDashboardPathForRole(user?.role);
 
   const handleLogout = async () => {
     await logout();
@@ -49,6 +49,12 @@ export function PublicLayout({ children }) {
               >
                 How It Works
               </a>
+              <a
+                href="/#explore-demo"
+                className="inline-flex items-center gap-1 text-sm font-semibold text-indigo-600 transition-colors hover:text-indigo-700 dark:text-indigo-400"
+              >
+                <Sparkles className="h-3.5 w-3.5" /> Explore Demo
+              </a>
             </nav>
           </div>
 
@@ -56,6 +62,11 @@ export function PublicLayout({ children }) {
             <ThemeToggle />
             {isAuthenticated ? (
               <>
+                {isDemo && (
+                  <span className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-1 text-[11px] font-bold text-amber-700 dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-300">
+                    Demo Mode
+                  </span>
+                )}
                 <NotificationBell />
                 <Link to={dashboardPath} className="btn-primary py-2">
                   <LayoutDashboard className="h-4 w-4" />

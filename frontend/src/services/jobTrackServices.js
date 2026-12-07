@@ -3,6 +3,8 @@ import api from './api';
 export const authService = {
   register: (payload) => api.post('/auth/register', payload).then((r) => r.data),
   login: (payload) => api.post('/auth/login', payload).then((r) => r.data),
+  demoLogin: (role) => api.post('/auth/demo-login', { role }).then((r) => r.data),
+  getDemoStatus: () => api.get('/auth/demo-status').then((r) => r.data),
   me: () => api.get('/auth/me').then((r) => r.data),
   logout: () => api.post('/auth/logout').then((r) => r.data),
 };
@@ -86,4 +88,16 @@ export const notificationService = {
 export const dashboardService = {
   getCandidateDashboard: () => api.get('/dashboard/candidate').then((r) => r.data),
   getRecruiterDashboard: () => api.get('/dashboard/recruiter').then((r) => r.data),
+};
+
+export const adminService = {
+  getDashboard: () => api.get('/admin/dashboard').then((r) => r.data),
+  getUsers: (params) => api.get('/admin/users', { params }).then((r) => r.data),
+  getUserById: (id) => api.get(`/admin/users/${id}`).then((r) => r.data),
+  updateUserStatus: (id, payload) => api.patch(`/admin/users/${id}/status`, payload).then((r) => r.data),
+  getJobs: (params) => api.get('/admin/jobs', { params }).then((r) => r.data),
+  moderateJob: (id, payload) => api.patch(`/admin/jobs/${id}/moderation`, payload).then((r) => r.data),
+  toggleJobActive: (id, active) => api.patch(`/admin/jobs/${id}/status`, { active }).then((r) => r.data),
+  deleteJob: (id) => api.delete(`/admin/jobs/${id}`).then((r) => r.data),
+  getApplications: (params) => api.get('/admin/applications', { params }).then((r) => r.data),
 };

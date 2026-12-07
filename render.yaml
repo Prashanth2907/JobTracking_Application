@@ -21,3 +21,21 @@ services:
         sync: false
       - key: UPLOAD_DIR
         value: /app/uploads
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: DEMO_ENABLED
+        value: "true"
+      - key: DEMO_CANDIDATE_EMAIL
+        sync: false
+      - key: DEMO_CANDIDATE_PASSWORD
+        sync: false
+      - key: DEMO_RECRUITER_EMAIL
+        sync: false
+      - key: DEMO_RECRUITER_PASSWORD
+        sync: false
+      - key: DEMO_ADMIN_EMAIL
+        sync: false
+      - key: DEMO_ADMIN_PASSWORD
+        sync: false

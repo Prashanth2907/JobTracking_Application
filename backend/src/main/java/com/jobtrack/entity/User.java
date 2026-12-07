@@ -33,6 +33,12 @@ public class User extends BaseAuditEntity {
     @Column(nullable = false)
     private boolean enabled = true;
 
+    @Column(name = "is_blocked", nullable = false, columnDefinition = "boolean not null default false")
+    private boolean blocked = false;
+
+    @Column(name = "is_demo", nullable = false, columnDefinition = "boolean not null default false")
+    private boolean demoAccount = false;
+
     public User() {}
 
     public User(String fullName, String email, String password, Role role) {
@@ -41,6 +47,8 @@ public class User extends BaseAuditEntity {
         this.password = password;
         this.role = role;
         this.enabled = true;
+        this.blocked = false;
+        this.demoAccount = false;
     }
 
     public Long getId() { return id; }
@@ -60,4 +68,10 @@ public class User extends BaseAuditEntity {
 
     public boolean isEnabled() { return enabled; }
     public void setEnabled(boolean enabled) { this.enabled = enabled; }
+
+    public boolean isBlocked() { return blocked; }
+    public void setBlocked(boolean blocked) { this.blocked = blocked; }
+
+    public boolean isDemoAccount() { return demoAccount; }
+    public void setDemoAccount(boolean demoAccount) { this.demoAccount = demoAccount; }
 }

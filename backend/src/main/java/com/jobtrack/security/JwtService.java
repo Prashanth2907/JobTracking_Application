@@ -52,7 +52,8 @@ public class JwtService {
             .claims(Map.of(
                 "userId", principal.getId(),
                 "role", principal.getRole().name(),
-                "fullName", principal.getFullName()
+                "fullName", principal.getFullName(),
+                "isDemo", principal.isDemoAccount()
             ))
             .issuedAt(now)
             .expiration(expiry)

@@ -2,6 +2,7 @@ package com.jobtrack.dto;
 
 import com.jobtrack.enums.EmploymentType;
 import com.jobtrack.enums.ExperienceLevel;
+import com.jobtrack.enums.JobApprovalStatus;
 import com.jobtrack.enums.WorkMode;
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -31,6 +32,9 @@ public record JobResponse(
     String requirements,
     LocalDate applicationDeadline,
     boolean active,
+    JobApprovalStatus approvalStatus,
+    String moderationNotes,
+    boolean demoJob,
     long applicantsCount,
     boolean savedByCurrentUser,
     boolean appliedByCurrentUser,

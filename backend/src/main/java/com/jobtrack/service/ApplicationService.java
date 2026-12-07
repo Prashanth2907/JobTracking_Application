@@ -4,6 +4,7 @@ import com.jobtrack.dto.*;
 import com.jobtrack.entity.*;
 import com.jobtrack.enums.ApplicationStatus;
 import com.jobtrack.enums.InterviewStatus;
+import com.jobtrack.enums.JobApprovalStatus;
 import com.jobtrack.enums.NotificationType;
 import com.jobtrack.enums.Role;
 import com.jobtrack.exception.BadRequestException;
@@ -58,7 +59,7 @@ public class ApplicationService {
 
         Job job = jobRepository.findById(jobId)
             .orElseThrow(() -> new ResourceNotFoundException("Job listing not found"));
-        if (!job.isActive()) {
+        if (!job.isActive() || job.getApprovalStatus() != JobApprovalStatus.APPROVED) {
             throw new BadRequestException("This job listing is no longer accepting applications");
         }
         if (job.getApplicationDeadline() != null && job.getApplicationDeadline().isBefore(LocalDate.now())) {

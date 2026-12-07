@@ -1,5 +1,5 @@
 import { Navigate, useLocation } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
+import { getDashboardPathForRole, useAuth } from '../context/AuthContext';
 
 export function ProtectedRoute({ children, allowedRoles }) {
   const { user, loading, isAuthenticated } = useAuth();
@@ -21,8 +21,7 @@ export function ProtectedRoute({ children, allowedRoles }) {
   }
 
   if (allowedRoles && !allowedRoles.includes(user.role)) {
-    const redirectPath = user.role === 'RECRUITER' ? '/recruiter/dashboard' : '/candidate/dashboard';
-    return <Navigate to={redirectPath} replace />;
+    return <Navigate to={getDashboardPathForRole(user.role)} replace />;
   }
 
   return children;

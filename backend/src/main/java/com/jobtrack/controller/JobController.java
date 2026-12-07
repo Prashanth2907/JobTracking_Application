@@ -67,7 +67,7 @@ public class JobController {
     }
 
     @PostMapping
-    @PreAuthorize("hasRole('RECRUITER')")
+    @PreAuthorize("hasAnyRole('RECRUITER', 'ADMIN')")
     public ResponseEntity<JobResponse> createJob(
         @Valid @RequestBody JobRequest request,
         @AuthenticationPrincipal UserPrincipal principal
@@ -76,7 +76,7 @@ public class JobController {
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasRole('RECRUITER')")
+    @PreAuthorize("hasAnyRole('RECRUITER', 'ADMIN')")
     public ResponseEntity<JobResponse> updateJob(
         @PathVariable Long id,
         @Valid @RequestBody JobRequest request,
@@ -86,7 +86,7 @@ public class JobController {
     }
 
     @PatchMapping("/{id}/status")
-    @PreAuthorize("hasRole('RECRUITER')")
+    @PreAuthorize("hasAnyRole('RECRUITER', 'ADMIN')")
     public ResponseEntity<JobResponse> toggleStatus(
         @PathVariable Long id,
         @RequestBody Map<String, Boolean> body,
@@ -97,7 +97,7 @@ public class JobController {
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasRole('RECRUITER')")
+    @PreAuthorize("hasAnyRole('RECRUITER', 'ADMIN')")
     public ResponseEntity<Void> deleteJob(
         @PathVariable Long id,
         @AuthenticationPrincipal UserPrincipal principal

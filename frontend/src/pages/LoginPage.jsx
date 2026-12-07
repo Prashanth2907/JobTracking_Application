@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Eye, EyeOff, Lock, LogIn, Mail } from 'lucide-react';
+import { Eye, EyeOff, Lock, LogIn, Mail, Sparkles } from 'lucide-react';
 import { PublicLayout } from '../layouts/PublicLayout';
-import { useAuth } from '../context/AuthContext';
+import { DemoRoleCards } from '../components/DemoRoleCards';
+import { getDashboardPathForRole, useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { getErrorMessage } from '../utils/formatters';
 
@@ -34,7 +35,7 @@ export function LoginPage() {
       if (from) {
         navigate(from, { replace: true });
       } else {
-        navigate(user.role === 'RECRUITER' ? '/recruiter/dashboard' : '/candidate/dashboard', { replace: true });
+        navigate(getDashboardPathForRole(user.role), { replace: true });
       }
     } catch (err) {
       const msg = getErrorMessage(err, 'Invalid email or password');
@@ -47,14 +48,14 @@ export function LoginPage() {
 
   return (
     <PublicLayout>
-      <div className="mx-auto flex min-h-[calc(100vh-16rem)] max-w-md items-center px-4 py-12">
+      <div className="mx-auto flex min-h-[calc(100vh-16rem)] max-w-lg items-center px-4 py-12">
         <div className="card-surface w-full p-8">
           <div className="text-center">
             <h1 className="font-display text-2xl font-extrabold text-slate-900 dark:text-white">
               Sign in to JobTrack
             </h1>
             <p className="mt-1.5 text-sm text-slate-500 dark:text-slate-400">
-              Access your candidate applications or recruiter hiring console.
+              Access your candidate, recruiter, or administrator console.
             </p>
           </div>
 
@@ -112,6 +113,17 @@ export function LoginPage() {
               {submitting ? 'Signing in...' : 'Sign In'}
             </button>
           </form>
+
+          {/* Demo Login Section */}
+          <div className="mt-7 border-t border-slate-100 pt-6 dark:border-slate-800">
+            <div className="mb-3 flex items-center justify-between">
+              <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                <Sparkles className="h-3.5 w-3.5 text-indigo-600" /> Quick Demo Login
+              </span>
+              <span className="text-[11px] text-slate-400">No password required</span>
+            </div>
+            <DemoRoleCards compact />
+          </div>
 
           <p className="mt-6 text-center text-sm text-slate-500 dark:text-slate-400">
             New to JobTrack?{' '}

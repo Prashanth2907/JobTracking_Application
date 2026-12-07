@@ -7,11 +7,14 @@ import {
   CalendarClock,
   ChevronRight,
   Compass,
+  FileCheck2,
   FileText,
   LayoutDashboard,
   LogOut,
   Menu,
   PlusCircle,
+  ShieldCheck,
+  Sparkles,
   User,
   Users,
   X,
@@ -23,7 +26,7 @@ import { useAuth } from '../context/AuthContext';
 import { resolveAssetUrl } from '../utils/formatters';
 
 export function DashboardLayout({ children, title, subtitle }) {
-  const { user, isRecruiter, logout } = useAuth();
+  const { user, isRecruiter, isAdmin, isDemo, logout } = useAuth();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const navigate = useNavigate();
 
@@ -45,7 +48,19 @@ export function DashboardLayout({ children, title, subtitle }) {
     { to: '/recruiter/profile', label: 'Company Profile', icon: Building2 },
   ];
 
-  const links = isRecruiter ? recruiterLinks : candidateLinks;
+  const adminLinks = [
+    { to: '/admin/dashboard', label: 'Overview', icon: LayoutDashboard },
+    { to: '/admin/users', label: 'User Management', icon: Users },
+    { to: '/admin/jobs', label: 'Job Moderation', icon: FileCheck2 },
+    { to: '/admin/applications', label: 'Applications', icon: FileText },
+  ];
+
+  const links = isAdmin ? adminLinks : isRecruiter ? recruiterLinks : candidateLinks;
+  const workspaceLabel = isAdmin
+    ? 'Administrator Console'
+    : isRecruiter
+      ? 'Recruiter Workspace'
+      : 'Candidate Workspace';
   const avatarUrl = resolveAssetUrl(user?.avatarUrl);
   const initials = (user?.fullName || 'U')
     .split(' ')
@@ -74,7 +89,7 @@ export function DashboardLayout({ children, title, subtitle }) {
         </div>
 
         <div className="mb-3 px-3 text-[11px] font-bold uppercase tracking-wider text-slate-400">
-          {isRecruiter ? 'Recruiter Workspace' : 'Candidate Workspace'}
+          {workspaceLabel}
         </div>
 
         <nav className="space-y-1">
@@ -118,9 +133,16 @@ export function DashboardLayout({ children, title, subtitle }) {
             </div>
           )}
           <div className="min-w-0 flex-1">
-            <p className="truncate text-xs font-bold text-slate-900 dark:text-white">{user?.fullName}</p>
+            <div className="flex items-center gap-1.5">
+              <p className="truncate text-xs font-bold text-slate-900 dark:text-white">{user?.fullName}</p>
+              {isDemo && (
+                <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[9px] font-extrabold uppercase text-amber-700 dark:bg-amber-950 dark:text-amber-300">
+                  Demo
+                </span>
+              )}
+            </div>
             <p className="truncate text-[11px] text-slate-500 dark:text-slate-400">
-              {isRecruiter ? user?.companyName || 'Recruiter' : user?.email}
+              {isAdmin ? 'Administrator' : isRecruiter ? user?.companyName || 'Recruiter' : user?.email}
             </p>
           </div>
         </div>
@@ -174,6 +196,19 @@ export function DashboardLayout({ children, title, subtitle }) {
           </div>
 
           <div className="flex items-center gap-2.5">
+            {isDemo && (
+              <span
+                title="You are exploring JobTrack in Demo Mode. Real user accounts and production data are protected."
+                className="inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-xs font-bold text-amber-700 dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-300"
+              >
+                <Sparkles className="h-3.5 w-3.5" /> Demo Mode
+              </span>
+            )}
+            {isAdmin && (
+              <span className="hidden items-center gap-1 rounded-full border border-indigo-200 bg-indigo-50 px-2.5 py-1 text-xs font-semibold text-indigo-700 dark:border-indigo-800 dark:bg-indigo-950/60 dark:text-indigo-300 sm:inline-flex">
+                <ShieldCheck className="h-3.5 w-3.5" /> Admin
+              </span>
+            )}
             <Link to="/jobs" className="hidden text-xs font-semibold text-indigo-600 hover:text-indigo-700 dark:text-indigo-400 sm:inline-block mr-2">
               Public Job Board
             </Link>
